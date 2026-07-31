@@ -1,0 +1,50 @@
+services:
+  # ========== 数据库层 ==========
+
+  # MySQL（医药数据库）
+  mysql:
+    image: mysql:8.0.45
+    container_name: zsht-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-your-password}
+      MYSQL_DATABASE: pharma_db
+    ports:
+      - "3308:3306"                                         # 避开冲突端口
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+    networks:
+      - zsht-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ========== 应用层 ==========
+
+  # Python Agent 服务
+  agent:
+    build: .
+    container_name: zsht-agent
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=mysql                                  # 覆盖 localhost
+      - MYSQL_PORT=3306
+    volumes:
+      - ./output:/app/output                              # 报告输出目录
+      - ./updated:/app/updated                            # 上传文件目录
+      - ./logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - zsht-net
+
+networks:
+  zsht-net:
+    driver: bridge

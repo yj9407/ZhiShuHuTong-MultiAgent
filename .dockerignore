@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+
+# 运行时数据
+output/
+updated/
+logs/
+mysql-data/
+
+# IDE
+.vscode/
+.idea/
+
+# 密钥
+.env
+
+# Git
+.git/
+.gitignore
+
+# 依赖
+node_modules/

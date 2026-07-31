@@ -53,3 +53,7 @@ build/
 
 # 输出目录
 output/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
